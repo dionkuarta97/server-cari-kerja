@@ -3,6 +3,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"time"
 )
 
 type Config struct {
@@ -15,9 +16,16 @@ type Config struct {
 	DBSSLMode      string
 	DBMaxOpenConns string
 	DBMaxIdleConns string
+	JWTSecret      string
+	JWTExpires     time.Duration
 }
 
 func Load() (*Config, error) {
+	jwtExp, err := time.ParseDuration(getEnv("JWT_EXPIRES_IN", "24h"))
+	if err != nil {
+		return nil, fmt.Errorf("JWT_EXPIRES_IN: %w", err)
+	}
+
 	cfg := &Config{
 		AppPort:        getEnv("APP_PORT", "3000"),
 		DBHost:         getEnv("DB_HOST", "localhost"),
@@ -28,6 +36,8 @@ func Load() (*Config, error) {
 		DBSSLMode:      getEnv("DB_SSLMODE", "disable"),
 		DBMaxOpenConns: getEnv("DB_MAX_OPEN_CONNS", "25"),
 		DBMaxIdleConns: getEnv("DB_MAX_IDLE_CONNS", "25"),
+		JWTSecret:      os.Getenv("JWT_SECRET"),
+		JWTExpires:     jwtExp,
 	}
 
 	if cfg.DBPassword == "" {

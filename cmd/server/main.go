@@ -4,16 +4,23 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/gofiber/fiber/v3"
 	"server-cari-kerja/internal/config"
 	"server-cari-kerja/internal/database"
 	"server-cari-kerja/internal/routes"
+
+	"github.com/gofiber/fiber/v3"
+	"github.com/joho/godotenv"
 )
 
 func main() {
+	_ = godotenv.Load()
+
 	cfg, err := config.Load()
 	if err != nil {
 		log.Fatalf("failed to load config: %v", err)
+	}
+	if cfg.JWTSecret == "" {
+		log.Fatal("JWT_SECRET is required untuk menjalankan API (lihat .env.example)")
 	}
 
 	db, err := database.NewPostgres(cfg)
@@ -33,7 +40,7 @@ func main() {
 		})
 	})
 
-	routes.Register(app)
+	routes.Register(app, db, cfg)
 
 	if err := app.Listen(":" + cfg.AppPort); err != nil {
 		log.Fatalf("failed to start server: %v", err)

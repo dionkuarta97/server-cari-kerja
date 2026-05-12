@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"time"
 
+	_ "github.com/lib/pq"
+
 	"server-cari-kerja/internal/config"
 )
 
